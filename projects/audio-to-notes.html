@@ -30,7 +30,7 @@ song never appears in two sets, so the test is on songs the model has never hear
 
 <h2>Input and output</h2>
 
-<p>The song is turned into a log-mel spectrogram: every 10 ms, the energy in 80 pitch bands, from
+<p>The song is turned into a log-mel spectrogram: every 10 ms, the energy in 80 frequency bands on the mel scale, from
 bass to cymbals. It is an image with 80 rows and 100 columns per second. A second input, the onset
 strength, is a curve that peaks where a new sound starts. Since notes follow the rhythm, every beat
 is cut into 12 slots (enough for both quarter-beats and triplets), using the song's tempo map. For
@@ -40,7 +40,7 @@ the slots are empty.</p>
 <h2>The model</h2>
 
 <p>The first stage is a convolutional network over the spectrogram. Unlike the 2-D convolutions
-used on photos, its filters slide along time only, and the 80 pitch bands are treated as input
+used on photos, its filters slide along time only, and the 80 frequency bands are treated as input
 channels, like the colour channels of an image. The reason is that height means something in a
 spectrogram: the same shape low down (a kick drum) and high up (a hi-hat) is a different instrument,
 and the model needs to tell them apart to choose between low and high. Three layers of kernel size
@@ -67,7 +67,8 @@ the validation songs.</p>
 <p>To turn probabilities into a chart, the model places as many notes as it expects (the sum of the
 note probabilities), choosing slots from the most to the least probable and never two neighbouring slots.
 A note counts as correct when it is within 25 ms of a note of the human chart for the same song and
-difficulty.</p>
+difficulty, and each human note can be matched only once. F1 ignores whether a note is low or high;
+that is measured separately.</p>
 
 <h2>Results</h2>
 
@@ -78,7 +79,7 @@ chart.</p>
 
 <div class="table-wrap">
 <table>
-  <tr><th>Level</th><th class="num">F1 base</th><th class="num">F1 model</th><th class="num">L/H base</th><th class="num">L/H model</th></tr>
+  <thead><tr><th scope="col">Level</th><th scope="col" class="num">Baseline F1</th><th scope="col" class="num">Model F1</th><th scope="col" class="num">Baseline L/H</th><th scope="col" class="num">Model L/H</th></tr></thead>
   <tr><td>Easy</td><td class="num">36.5%</td><td class="num">70.4%</td><td class="num">49.7%</td><td class="num">59.3%</td></tr>
   <tr><td>Normal</td><td class="num">59.3%</td><td class="num">76.3%</td><td class="num">49.6%</td><td class="num">60.6%</td></tr>
   <tr><td>Hard</td><td class="num">67.5%</td><td class="num">77.4%</td><td class="num">51.1%</td><td class="num">61.8%</td></tr>
@@ -101,24 +102,26 @@ at every level, and F1 on easy charts falls to 43%.</p>
 <p>The last variant showed that one of my choices
 was wrong. I had weighted the loss because 85.5% of the slots are empty, but since the number of notes
 comes from the summed probabilities, the weighting only made the model overestimate notes. Without
-it the model scores 76.6% and places about as many notes as the human charts. Each variant was
+it the model scores 76.6% and places about as many notes as the human charts. I only found this
+after the main experiments, so the table above still shows the weighted model. Each variant was
 trained only once, so the small differences are less certain than the large ones.</p>
 
 <figure>
   <a href="../img/notes_filters.png"><img src="../img/notes_filters.png" width="1500" height="560"
-     alt="Eight learned first-layer filters, each a grid of 80 pitch bands by 5 time frames, with positive and negative weights"></a>
-  <figcaption>Eight of the 96 first-layer filters, over 80 pitch bands and 5 frames (±20 ms). Orange
+     alt="Eight learned first-layer filters, each a grid of 80 mel bands by 5 time frames, with positive and negative weights"></a>
+  <figcaption>Eight of the 96 first-layer filters, over 80 mel bands and 5 frames (±20 ms). Orange
   weights add to the output, blue ones subtract.</figcaption>
 </figure>
 
 <p>Looking at the first-layer filters, many have opposite signs on the two sides of the central
-frame, within a limited range of pitch: they react to a change of energy in that range, which is
-what the start of a drum hit looks like. Filter 7 covers roughly 4–7 kHz, where snares and hi-hats
-are, and filter 34 the range of cymbals above 9 kHz. This was not built in; the filters learned it.</p>
+frame, within a limited range of frequencies: they react to a change of energy in that range,
+either a rise, like the start of a hit, or a fall just after it. Filter 7 covers roughly 4–7 kHz,
+where snares and hi-hats are, and reacts to the energy falling; filter 34 covers about 6–12 kHz,
+the range of cymbals, and reacts to the energy rising. This was not built in; the filters learned it.</p>
 
 <p>The main limits are the small dataset, single training runs, and the tempo map, which is taken
 from the human chart; on a new song it would have to be estimated, and an estimate can be off by a
-factor of two. Two human charters never fully agree either, so 100% is out of reach.</p>
+factor of two. Even two human charters rarely agree completely, so 100% is out of reach.</p>
 
 <p class="muted small">The full report (8 pages) and the code are available on request. The beatmaps
 are not redistributed.</p>

@@ -29,17 +29,17 @@ University of Bordeaux. I grew up between France and Japan.</p>
 
 <ul class="projects">
   <li>
-    <h3><a href="projects/card-recognition.html">Recognising trading cards in video</a><span class="year">2026</span></h3>
-    <p>Finding and naming Yu-Gi-Oh! cards in game videos and streams, among about 14,700, so that I
-    no longer have to look them up while watching. Both models are trained only on synthetic images.
+    <h3><a href="projects/card-recognition.html">Recognizing trading cards in video</a><span class="year">2026</span></h3>
+    <p>Finding and naming Yu-Gi-Oh! cards in game videos and streams, out of about 14,700, so that I
+    no longer have to look them up while watching. Both models are trained on synthetic images, made by pasting card pictures on real backgrounds.
     On real frames from unseen videos, the identification
     model names 26 of 29 cards; it weighs 9 MB and takes about 2 ms per card on a laptop CPU.</p>
   </li>
   <li>
     <h3><a href="projects/audio-to-notes.html">Audio to notes</a><span class="year">2026</span></h3>
-    <p>A small CNN and GRU network that listens to a song and places rhythm-game notes on it,
+    <p>A small CNN and GRU network that listens to a song and, given its tempo, places rhythm-game notes on it,
     learned from charts made by osu! players. Its notes match the human charts with a mean F1 of 75.3%,
-    against 58.1% for an onset-detection baseline.</p>
+    against 58.1% for a simple onset-based baseline.</p>
   </li>
 </ul>
 
@@ -48,9 +48,9 @@ University of Bordeaux. I grew up between France and Japan.</p>
 <ul class="plain">
   <li><a href="https://github.com/JoahEMY/information_retrieval_system">Japanese hybrid search</a>
   (2025). BM25 and multilingual sentence embeddings over 245,000 Japanese sentences from Tatoeba,
-  with an optional RAG answer. On 45 paraphrase queries I wrote by hand, BM25 finds none of the
-  targets (the library joins query terms with AND), and the hybrid does slightly worse than
-  embeddings alone.</li>
+  with an optional RAG answer. On 45 paraphrase queries I wrote by hand, which share few words with
+  their targets, BM25 finds nothing (the library requires every query word by default), so the
+  embeddings do all the work, and the hybrid does slightly worse than embeddings alone.</li>
   <li><a href="https://github.com/JoahEMY/tokenization-fr-ja">Tokenization in French and Japanese</a>
   (2026). How Keras, MeCab, mBERT and XLM-R cut the two languages into tokens, on 38,000 sentence
   pairs. After MeCab, Japanese needs a smaller vocabulary than French; with mBERT, which gives every

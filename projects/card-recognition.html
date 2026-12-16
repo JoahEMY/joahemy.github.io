@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Recognising trading cards in video · Joah Emy-Nakane</title>
+<title>Recognizing trading cards in video · Joah Emy-Nakane</title>
 <meta name="description" content="Detecting and identifying trading cards in game footage with models trained only on synthetic images.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css">
@@ -14,7 +14,7 @@
 
 <p class="back"><a href="../index.html">← Joah Emy-Nakane</a></p>
 
-<h1>Recognising trading cards in video</h1>
+<h1>Recognizing trading cards in video</h1>
 <p class="subtitle">Personal project, October–November 2026</p>
 
 <p>I love Yu-Gi-Oh!, but I'm bad at it and I keep losing. So I watch videos and streams to learn
@@ -22,7 +22,7 @@ from better players, but I always end up looking up the cards on another page. T
 and tiring, and when a card I had never seen came up, finding it was a real hassle. Then I remembered
 a project by the French YouTuber Zouloux, who showed 3D holograms of the monsters above the cards
 themselves on his stream, and I wondered if I could use the same kind of detection to get the card
-information without doing anything. That's how this project started.</p>
+information without doing anything. </p>
 
 <p>The idea was simple: find the cards in a frame and name each of them among about 14,700 possible
 cards, on an ordinary laptop CPU. I split it into two models: a detector that finds where the cards
@@ -36,7 +36,7 @@ database, with a clean picture, the name and other information for each card.</p
 for testing. For the
 detector, a training image starts from a real gameplay frame. The cards already visible on it are
 hidden first, otherwise they would count as background. Then card pictures are pasted in the ways the
-game shows them: small and tilted in perspective on the field (18 to 75 pixels wide at 960 pixels),
+game shows them: small and tilted in perspective on the field (18 to 75 pixels wide in a 960-pixel frame),
 upside down on the opponent's side, sideways in defence position, in an overlapping hand row cut by
 the bottom of the screen, or large in the detail panel. Some get a glow or a level badge, and the
 whole image is compressed as JPEG. About 15% of the images contain no card at all (other games,
@@ -50,22 +50,21 @@ videos never used in training.</p>
 
 <p>Off-the-shelf image models do badly on this task: on real frames, MobileNetV3 with ImageNet
 features names 24% of the cards and DINOv2 45%. Before training anything I tried to understand why.
-When I compared the crops with the card pictures rendered at only 64 pixels wide instead of full
-size, the score on small field cards went from 9% to 75%. So the features were not the problem; the
+On 500 synthetic field cards, comparing the crops with card pictures rendered only 64 pixels wide,
+instead of full size, raised the score of the ImageNet MobileNetV3 from 9% to 75%. So the features were not the problem; the
 crops are small and compressed, and the clean pictures are not. The model had to learn to ignore
 that difference.</p>
 
 <p>I fine-tuned MobileNetV3-Large with metric learning: the network maps a crop to a 256-dimensional
 vector, and a CosFace loss, with one learned proxy per card, pushes the vectors of different cards
-apart by a margin. At test time a crop is matched against the vectors of all 14,700 cards, keeping
-the best score per card. Opponent cards are upside down and defence cards lie sideways, so each crop
+apart by a margin. At test time a crop is compared with the vectors of all 14,700 cards (some cards have several
+pictures, so I keep the best score per card). Opponent cards are upside down and defence cards lie sideways, so each crop
 is also tried at the other orientations. Training took about two hours on the laptop CPU.</p>
 
 <p>On 29 cards from three videos never seen in training, the fine-tuned model names 26 (89.7%), and
 CLIP ViT-B/32, the best off-the-shelf model I tried, names 23. With so few cards the 95% interval of
 my score is 74–96%, and the difference from CLIP is not statistically significant (exact McNemar
-test, p = 0.25). But my model is about 38 times smaller and 20 times
-faster.</p>
+test, p = 0.25). But my model is about 38 times smaller and over 20 times faster.</p>
 
 <figure>
   <a href="../img/card_accuracy.png"><img src="../img/card_accuracy.png" width="1292" height="782"
@@ -77,7 +76,7 @@ faster.</p>
 
 <div class="table-wrap">
 <table>
-  <tr><th>Model</th><th class="num">Top-1</th><th class="num">Size</th><th class="num">Time per card</th></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col" class="num">Top-1</th><th scope="col" class="num">Size</th><th scope="col" class="num">Time per card</th></tr></thead>
   <tr><td>MobileNetV3-L, ImageNet features</td><td class="num">24.1%</td><td class="num">17 MB</td><td class="num">2.9 ms</td></tr>
   <tr><td>EfficientNet-B0, ImageNet features</td><td class="num">17.2%</td><td class="num">16 MB</td><td class="num">6.4 ms</td></tr>
   <tr><td>DINOv2 ViT-S/14</td><td class="num">44.8%</td><td class="num">87 MB</td><td class="num">60 ms</td></tr>
@@ -89,14 +88,14 @@ faster.</p>
 </div>
 
 <p>The three misses are all lighting effects the game draws over a card: two are washed out by a
-white highlight, one is darkened in the middle of its summon animation. They are also among the
-smallest crops: the two under 100 pixels wide were both missed, while 32 of the 34 crops between 100
-and 140 pixels were right. Adding these effects to the training degradations would be the next
+white highlight, one is darkened in the middle of its summon animation. Size may play a part too: over both of my real test sets (55 crops,
+with an earlier version of the model), the only two crops under 100 pixels wide were both missed,
+though they were also washed out, while 32 of the 34 crops between 100 and 140 pixels were right. Adding these effects to the training degradations would be the next
 step.</p>
 
-<p>For compression, storing the weights in fp16 loses nothing. Dynamic int8 quantization, the usual first option in ONNX Runtime, breaks the model: it quantizes activations with a range computed
-on the fly, which MobileNetV3's hard-swish activations do not survive, and on this CPU it is also ten
-times slower. I first shipped it by mistake and only noticed when accuracy on my first real test set fell
+<p>For compression, storing the weights in fp16 loses nothing. Dynamic int8 quantization, which ONNX Runtime suggests for transformers rather than
+for CNNs, breaks the model, probably because it quantizes activations with a range computed on the fly
+and MobileNetV3's hard-swish activations handle that badly; on this CPU it is also ten times slower. I first shipped it by mistake and only noticed when accuracy on an earlier real test set fell
 from 81% to 46%. Static int8, calibrated on training-style images, comes close to fp16 but was not faster
 here, so I kept fp16. Times are for one card with ONNX Runtime and four threads on an Intel Core
 i5-1334U.</p>
@@ -109,13 +108,12 @@ actually have on screen, upright or sideways. It was trained for 40 epochs on a 
 about 40 minutes. On 31 cards from real frames it finds 93.5% of them with 96.7% precision, in about
 30 ms per frame on the CPU. The cards it misses are mostly in the middle of a summon animation.</p>
 
-<p>I found two bugs in this part. The first was my own: torchvision expects the image size as
+<p>I found two problems in this part. The first was a bug of my own: torchvision expects the image size as
 width then height, and I had given it the other way round, so every image was squashed to portrait
-and small cards ended up about 14 pixels wide. Training was consistent with itself, so the scores
-looked fine; I only found it because my export check, which compares my own decoding of the outputs
-with torchvision's, refused to pass. The second was in torchvision's loss: it picks three hard
-negatives per positive box, so an image without any card gives no loss at all, and my negative
-images had been teaching nothing. I now keep hard negatives on empty images too, with a test for
+and small cards ended up about 14 pixels wide. Training and evaluation were squashed the same way, so the scores looked fine; I only found it because my export check, which compares my own decoding of the outputs
+with torchvision's, refused to pass. The second came from the standard SSD loss, which torchvision
+follows: it keeps three hard negatives per positive box, so an image without any card gives no loss
+at all, and my empty images had been teaching nothing. I now keep hard negatives on empty images too, with a test for
 it.</p>
 
 <h2>Physical cards on table cameras</h2>
@@ -123,7 +121,7 @@ it.</p>
 <p>I then extended the same recipe to tournament streams, where real cards lie on a table under an
 overhead camera. The cards are rendered as physical objects, with sleeves, rounded corners, uneven
 lighting, a glare band and camera blur, and pasted on real table frames. Before this, the detector trained on game footage only
-reached an AP50 of 34 on these streams.</p>
+reached an AP50 of 34.0 on these streams.</p>
 
 <p>The difficult part was the backgrounds. The table frames already contain real cards, and any
 card left visible is labelled as background, which teaches the detector to ignore cards. My first
@@ -136,10 +134,10 @@ second pass on 2×2 tiles of the frame, which helps with the smallest cards.</p>
 <h2>How I checked the results</h2>
 
 <p>The real test sets are small, so I report 95% confidence intervals and compare models with
-paired tests on the same crops. Separate bug hunts found three ways test frames had leaked into the
-training backgrounds. Two are fixed, and tests now check which files the training actually
-opens; the third affects an older checkpoint, so the identification figures
-above use only the test set that is free of it. Some choices, like the detection threshold, were made
+paired tests on the same crops. I also looked for data leaks, and found three ways test frames had
+ended up in the identifier's training backgrounds. Two are fixed, and tests now check which files
+the training actually opens. The third comes from an older version of the model, so the
+identification figures above use only the test videos that no version of it ever saw. Some choices, like the detection threshold, were made
 while looking at test scores, so the recall figures are a little optimistic; AP does not depend on
 that threshold.</p>
 
