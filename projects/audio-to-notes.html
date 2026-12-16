@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Audio to notes · Joah Emy-Nakane</title>
+<meta name="description" content="A small CNN and GRU network that places rhythm-game notes on a song, learned from human-made charts.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+
+<p class="back"><a href="../index.html">← Joah Emy-Nakane</a></p>
+
+<h1>Audio to notes</h1>
+<p class="subtitle">Personal project, October–December 2026</p>
+
+<p>In drum-style rhythm games, each song comes with a chart: a sequence of notes the player has to
+hit in time with the music, either low-pitched drum hits or high-pitched rim hits. Charts are written
+by hand, for each of four difficulty levels. This project trains a small network to write them from
+the audio alone, by learning from human-made charts.</p>
+
+<p>The data is 274 songs from the drum mode of osu!, a free rhythm game whose players publish their
+own charts: 222 songs (1,072 charts) for training, 22 for validation and 30 for the final test. A
+song never appears in two sets, so the test is on songs the model has never heard.</p>
+
+<h2>Input and output</h2>
+
+<p>The song is turned into a log-mel spectrogram: every 10 ms, the energy in 80 pitch bands, from
+bass to cymbals. It is an image with 80 rows and 100 columns per second. A second input, the onset
+strength, is a curve that peaks where a new sound starts. Since notes follow the rhythm, every beat
+is cut into 12 slots (enough for both quarter-beats and triplets), using the song's tempo map. For
+every slot the model chooses between empty, low and high. The classes are very unbalanced: 85.5% of
+the slots are empty.</p>
+
+<h2>The model</h2>
+
+<p>The first stage is a convolutional network over the spectrogram. Unlike the 2-D convolutions
+used on photos, its filters slide along time only, and the 80 pitch bands are treated as input
+channels, like the colour channels of an image. The reason is that height means something in a
+spectrogram: the same shape low down (a kick drum) and high up (a hi-hat) is a different instrument,
+and the model needs to tell them apart to choose between low and high. Three layers of kernel size
+5, the last one dilated, let each output see 80 ms of audio
+on each side of its frame: enough for the attack
+and short decay of a drum hit, short enough not to mix two neighbouring notes.</p>
+
+<p>The 64 values the network gives per frame are then read at each slot's time (slots usually fall
+between two frames, so I interpolate), joined with the onset strength, the slot's position in the
+beat and in the bar, and a small learned embedding of the difficulty. A two-layer bidirectional GRU
+reads the slots in both directions, so each decision can use the surrounding bars, and a final layer
+gives the three probabilities. The whole model has about 620,000 parameters and trains in about
+50 minutes on a laptop CPU, on random 8-bar excerpts, keeping the checkpoint with the best score on
+the validation songs.</p>
+
+<figure>
+  <a href="../img/notes_excerpt.png"><img src="../img/notes_excerpt.png" width="1125" height="780"
+     alt="Spectrogram, model probabilities and the resulting notes compared with the human chart, over eight seconds of a song"></a>
+  <figcaption>Eight seconds of a test song. Top: the input spectrogram. Middle: the probability of
+  a low (orange) or high (blue) note in each slot. Bottom: the notes of the human chart and of the
+  model.</figcaption>
+</figure>
+
+<p>To turn probabilities into a chart, the model places as many notes as it expects (the sum of the
+note probabilities), choosing slots from the most to the least probable and never two neighbouring slots.
+A note counts as correct when it is within 25 ms of a note of the human chart for the same song and
+difficulty.</p>
+
+<h2>Results</h2>
+
+<p>The baseline uses no learning: it places the average number of notes for the difficulty on the
+strongest onsets, and calls a note high when the high-pitched energy rises more than the low one.
+In the table, L/H is the share of matched notes whose type, low or high, agrees with the human
+chart.</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Level</th><th class="num">F1 base</th><th class="num">F1 model</th><th class="num">L/H base</th><th class="num">L/H model</th></tr>
+  <tr><td>Easy</td><td class="num">36.5%</td><td class="num">70.4%</td><td class="num">49.7%</td><td class="num">59.3%</td></tr>
+  <tr><td>Normal</td><td class="num">59.3%</td><td class="num">76.3%</td><td class="num">49.6%</td><td class="num">60.6%</td></tr>
+  <tr><td>Hard</td><td class="num">67.5%</td><td class="num">77.4%</td><td class="num">51.1%</td><td class="num">61.8%</td></tr>
+  <tr><td>Expert</td><td class="num">68.9%</td><td class="num">77.2%</td><td class="num">51.3%</td><td class="num">62.6%</td></tr>
+  <tr><td>Average</td><td class="num">58.1%</td><td class="num">75.3%</td><td class="num">50.4%</td><td class="num">61.1%</td></tr>
+</table>
+</div>
+
+<p>The largest gain is on easy charts, where the hard part is choosing which sounds get a note.
+Choosing between low and high is harder: the baseline is at chance, and the model reaches 61%, so it
+learns part of the human conventions but not all of them. The model also places 25 to 50% more
+notes than the human charts.</p>
+
+<p>I then retrained the model four times, each time with one part removed. Without the
+convolutional network, F1 drops by 4.3 points, the clearest loss, although it holds only 19% of the
+parameters. Without the GRU it drops by only 1.5 points, although the GRU holds 79% of them: most of
+what a slot needs is local. Without the difficulty input, the model writes about 5 notes per second
+at every level, and F1 on easy charts falls to 43%.</p>
+
+<p>The last variant showed that one of my choices
+was wrong. I had weighted the loss because 85.5% of the slots are empty, but since the number of notes
+comes from the summed probabilities, the weighting only made the model overestimate notes. Without
+it the model scores 76.6% and places about as many notes as the human charts. Each variant was
+trained only once, so the small differences are less certain than the large ones.</p>
+
+<figure>
+  <a href="../img/notes_filters.png"><img src="../img/notes_filters.png" width="1500" height="560"
+     alt="Eight learned first-layer filters, each a grid of 80 pitch bands by 5 time frames, with positive and negative weights"></a>
+  <figcaption>Eight of the 96 first-layer filters, over 80 pitch bands and 5 frames (±20 ms). Orange
+  weights add to the output, blue ones subtract.</figcaption>
+</figure>
+
+<p>Looking at the first-layer filters, many have opposite signs on the two sides of the central
+frame, within a limited range of pitch: they react to a change of energy in that range, which is
+what the start of a drum hit looks like. Filter 7 covers roughly 4–7 kHz, where snares and hi-hats
+are, and filter 34 the range of cymbals above 9 kHz. This was not built in; the filters learned it.</p>
+
+<p>The main limits are the small dataset, single training runs, and the tempo map, which is taken
+from the human chart; on a new song it would have to be estimated, and an estimate can be off by a
+factor of two. Two human charters never fully agree either, so 100% is out of reach.</p>
+
+<p class="muted small">The full report (8 pages) and the code are available on request. The beatmaps
+are not redistributed.</p>
+
+</main>
+<footer>Joah Emy-Nakane · December 2026</footer>
+</body>
+</html>

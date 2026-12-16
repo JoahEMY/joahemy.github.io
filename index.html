@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Joah Emy-Nakane</title>
+<meta name="description" content="Joah Emy-Nakane, Master's student in Artificial Intelligence at the University of Bordeaux. Projects in computer vision, audio and reinforcement learning.">
+<meta property="og:title" content="Joah Emy-Nakane">
+<meta property="og:description" content="Master's student in Artificial Intelligence at the University of Bordeaux. Projects in computer vision, audio and reinforcement learning.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://joahemy.github.io/">
+<meta property="og:image" content="https://joahemy.github.io/img/card_accuracy.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+<h1>Joah Emy-Nakane</h1>
+
+<p class="intro">I am a second-year Master's student in Artificial Intelligence at the
+University of Bordeaux. I grew up between France and Japan.</p>
+
+<p><a href="mailto:joah.emy@etu.u-bordeaux.fr">joah.emy@etu.u-bordeaux.fr</a> ·
+<a href="https://github.com/JoahEMY">GitHub</a> · <span class="nowrap">CV on request</span></p>
+
+<h2>Projects</h2>
+
+<ul class="projects">
+  <li>
+    <h3><a href="projects/card-recognition.html">Recognising trading cards in video</a><span class="year">2026</span></h3>
+    <p>Finding and identifying cards out of about 14,700 in game footage and live streams, with
+    models trained only on synthetic images. On real frames from unseen videos, the identification
+    model names 26 of 29 cards; it weighs 9 MB and takes about 2 ms per card on a laptop CPU.</p>
+  </li>
+  <li>
+    <h3><a href="projects/audio-to-notes.html">Audio to notes</a><span class="year">2026</span></h3>
+    <p>A small CNN and GRU network that listens to a song and places rhythm-game notes on it,
+    learned from human-made charts. Its notes match the human charts with a mean F1 of 75.3%,
+    against 58.1% for an onset-detection baseline.</p>
+  </li>
+</ul>
+
+<h2>Smaller projects</h2>
+
+<ul class="plain">
+  <li><a href="https://github.com/JoahEMY/information_retrieval_system">Japanese hybrid search</a>
+  (2025). BM25 and multilingual sentence embeddings over 245,000 Japanese sentences from Tatoeba,
+  with an optional RAG answer. On 45 paraphrase queries I wrote by hand, BM25 finds none of the
+  targets (the library joins query terms with AND), and the hybrid does slightly worse than
+  embeddings alone.</li>
+  <li><a href="https://github.com/JoahEMY/tokenization-fr-ja">Tokenization in French and Japanese</a>
+  (2026). How Keras, MeCab, mBERT and XLM-R cut the two languages into tokens, on 38,000 sentence
+  pairs. After MeCab, Japanese needs a smaller vocabulary than French; with mBERT, which gives every
+  kanji its own token, the Japanese sentence is the longer one in 61% of the pairs.</li>
+  <li>Model-free reinforcement learning on MountainCar (2026, course project). Monte Carlo, SARSA
+  and Q-learning, with and without replay, compared over five seeds. SARSA and Q-learning learn a
+  working policy; Monte Carlo never reaches the goal, and replay helps only through its extra
+  updates.</li>
+</ul>
+
+<h2>Current research</h2>
+
+<p>For my Master's project I work on reinforcement learning with rewards made of several terms,
+and on learning the weights of these terms automatically instead of tuning them by hand.</p>
+
+<h2>Education</h2>
+
+<ul class="cv">
+  <li><span class="when">2025–2027</span><span>M.Sc. in Computer Science, Artificial Intelligence track,
+  University of Bordeaux (expected August 2027)</span></li>
+  <li><span class="when">2022–2025</span><span>B.Sc. in Computer Science, University of Bordeaux,
+  including a year as an exchange student at the University of Tsukuba, Japan (2024–2025)</span></li>
+</ul>
+
+<p>Languages: Japanese and French (native), English (C1, TOEFL iBT 106), Spanish (C1).</p>
+
+</main>
+<footer>Joah Emy-Nakane · December 2026</footer>
+</body>
+</html>
