@@ -17,16 +17,23 @@
 <h1>Recognising trading cards in video</h1>
 <p class="subtitle">Personal project, October–November 2026</p>
 
-<p>Players of the Yu-Gi-Oh! card game watch a lot of gameplay videos and streams, and often want to
-know which card is on screen. The task is to find the cards in a frame and name each of them among
-about 14,700 possible cards, on an ordinary laptop CPU. I split it into two models: a detector that
-finds where the cards are, and an identifier that names each detected card by comparing it with a
-picture of every card.</p>
+<p>I love Yu-Gi-Oh!, but I'm bad at it and I keep losing. So I watch videos and streams to learn
+from better players, but I always end up looking up the cards on another page. That was already slow
+and tiring, and when a card I had never seen came up, finding it was a real hassle. Then I remembered
+a project by the French YouTuber Zouloux, who showed 3D holograms of the monsters above the cards
+themselves on his stream, and I wondered if I could use the same kind of detection to get the card
+information without doing anything. That's how this project started.</p>
+
+<p>The idea was simple: find the cards in a frame and name each of them among about 14,700 possible
+cards, on an ordinary laptop CPU. I split it into two models: a detector that finds where the cards
+are, and an identifier that names each detected card by comparing it with a picture of every card.
+The biggest problem came up quickly: there is no labelled dataset for this, only the YGOPRODeck
+database, with a clean picture, the name and other information for each card.</p>
 
 <h2>Training only on synthetic images</h2>
 
-<p>There is no labelled dataset for this, but there is a clean picture of every card. So both
-models are trained only on synthetic images, and the real frames are kept for testing. For the
+<p>I trained both models only on synthetic images made from these pictures, and kept real frames
+for testing. For the
 detector, a training image starts from a real gameplay frame. The cards already visible on it are
 hidden first, otherwise they would count as background. Then card pictures are pasted in the ways the
 game shows them: small and tilted in perspective on the field (18 to 75 pixels wide at 960 pixels),
@@ -136,8 +143,8 @@ above use only the test set that is free of it. Some choices, like the detection
 while looking at test scores, so the recall figures are a little optimistic; AP does not depend on
 that threshold.</p>
 
-<p>The models are exported to ONNX and run in the browser as a small Chrome extension, so no image
-leaves the viewer's machine.</p>
+<p>In the end, the models run in the browser as a small Chrome extension (thanks to Claude for that part), so I can get the card
+information while watching a stream, which was the whole point, and no image leaves the computer.</p>
 
 <p class="muted small">This is an unofficial fan project. Yu-Gi-Oh! is a trademark of Konami, and
 the card images belong to Konami; for that reason the code is not public, but I am happy to share

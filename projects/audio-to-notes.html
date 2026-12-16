@@ -17,13 +17,15 @@
 <h1>Audio to notes</h1>
 <p class="subtitle">Personal project, October–December 2026</p>
 
-<p>In drum-style rhythm games, each song comes with a chart: a sequence of notes the player has to
-hit in time with the music, either low-pitched drum hits or high-pitched rim hits. Charts are written
-by hand, for each of four difficulty levels. This project trains a small network to write them from
-the audio alone, by learning from human-made charts.</p>
+<p>A friend of mine kept showing me clips of osu!, a free rhythm game where the players make the
+levels themselves: for each song, someone writes a chart (a beatmap) that says which note to hit and
+when. There seems to be a beatmap for almost every sound you can imagine, and making one by hand takes
+a lot of time. So I wondered whether a model could do part of that work: listen to a song and place
+the notes by itself.</p>
 
-<p>The data is 274 songs from the drum mode of osu!, a free rhythm game whose players publish their
-own charts: 222 songs (1,072 charts) for training, 22 for validation and 30 for the final test. A
+<p>I kept to the drum mode of the game, which is the simplest one: each note is either a low drum
+hit or a high rim hit, and a song usually has charts at several difficulty levels. I used 274 songs:
+222 songs (1,072 charts) for training, 22 for validation and 30 for the final test. A
 song never appears in two sets, so the test is on songs the model has never heard.</p>
 
 <h2>Input and output</h2>
